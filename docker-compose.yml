@@ -1,0 +1,10 @@
+name: tombolone
+services:
+  tombolone:
+    image: ghcr.io/TUO-UTENTE/tombolone:latest   # nome utente GitHub in minuscolo
+    container_name: tombolone
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    volumes:
+      - /DATA/AppData/tombolone:/data
