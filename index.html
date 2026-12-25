@@ -19,19 +19,24 @@ button{font:inherit;cursor:pointer}
 #prima span{background:var(--blu);border-radius:50%;width:2em;height:2em;display:grid;place-items:center}
 main{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px}
 aside{text-align:center;display:flex;flex-direction:column;gap:12px}
-/* telefono */
-.tel{--c:calc((100vw - 50px)/10)}
-.tel #big{font-size:56px}
-.tel #board{--g:4px}.tel .cartella{gap:0;padding:2px;border-width:1px}.tel .n{border-width:1px}
-.comandi{display:flex;gap:10px;justify-content:center}
+/* dimensioni: la casella si adatta a larghezza e altezza */
+body{--c:min(calc((100vw - 56px)/10),calc((100dvh - 290px)/9));min-height:100dvh}
+body{--c:max(26px,min(calc((100vw - 56px)/10),calc((100dvh - 290px)/9)))}
+.n{padding:0;line-height:1}
+.cartella{gap:2px}
+#big{font-size:56px}
+.comandi{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .comandi button{background:var(--blu);color:#fff;border:2px solid #fff;border-radius:8px;padding:12px 18px}
 .schermo .comandi{display:none}
-/* proiettore */
-.schermo main{flex-direction:row;justify-content:center;height:86vh}
-.schermo{--c:min(6vw,8.2vh)}
-.schermo #big{font-size:min(13vw,24vh)}
-.schermo aside{width:24vw;font-size:3vh}
-@media(orientation:portrait){.schermo main{flex-direction:column-reverse;height:auto}.schermo{--c:8vw}.schermo aside{width:100%}}
+@media(orientation:landscape){
+ body{--c:min(calc((72vw - 70px)/10),calc((91dvh - 90px)/9))}
+ h1{font-size:min(4vw,6vh)}
+ header{padding:.3em}
+ main{flex-direction:row;justify-content:center}
+ aside{width:24vw}
+ #big{font-size:min(12vw,20vh)}
+ #prima{font-size:min(2vw,3.5vh)}
+}
 </style></head><body>
 <header><h1>Il tombolone</h1></header>
 <main><div id="board"></div><aside><div id="big">–</div><div id="prima"></div><p id="info"></p>
