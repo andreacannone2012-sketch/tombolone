@@ -1,0 +1,62 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Il tombolone</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--blu:#1d2866;--arancio:#e8623a;--rosso:#8e2416;--crema:#fff1dc}
+*{box-sizing:border-box;margin:0}
+body{font-family:Jost,Futura,sans-serif;color:#fff;min-height:100vh;background-color:var(--arancio);
+ background-image:linear-gradient(#7a1a0a30 1px,transparent 1px),linear-gradient(90deg,#7a1a0a30 1px,transparent 1px);background-size:26px 26px}
+header{background:linear-gradient(#141c4d,var(--blu) 65%,#5b3a78);padding:.5em 1em;text-align:center}
+h1{font-weight:400;letter-spacing:.12em;text-transform:uppercase;font-size:clamp(22px,4vw,54px)}
+#board{display:grid;grid-template-columns:1fr 1fr;gap:var(--g);--g:6px}
+.cartella{display:grid;grid-template-columns:repeat(5,var(--c));gap:2px;padding:4px;background:#ffffff38;border:2px solid #7a2412;border-right-width:1px;border-bottom-width:1px}
+button{font:inherit;cursor:pointer}
+.n{width:var(--c);height:var(--c);border-radius:50%;border:2px solid #ffffff55;background:#a8321c40;color:#fff9;font-size:calc(var(--c)*.46)}
+.n.on{background:radial-gradient(circle at 35% 30%,#fff,var(--crema) 60%,#f1c98f);color:var(--rosso);font-weight:600;border-color:var(--rosso);box-shadow:2px 3px 0 #4d100599}
+.n.ultimo{background:var(--blu);color:#fff;border-color:#fff}
+#big{display:grid;place-items:center;border-radius:50%;background:var(--crema);color:var(--rosso);font-weight:600;border:.06em double var(--rosso);width:1.6em;height:1.6em;margin:auto}
+#prima{display:flex;gap:8px;justify-content:center;min-height:2em}
+#prima span{background:var(--blu);border-radius:50%;width:2em;height:2em;display:grid;place-items:center}
+main{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px}
+aside{text-align:center;display:flex;flex-direction:column;gap:12px}
+/* telefono */
+.tel{--c:calc((100vw - 50px)/10)}
+.tel #big{font-size:56px}
+.tel #board{--g:4px}.tel .cartella{gap:0;padding:2px;border-width:1px}.tel .n{border-width:1px}
+.comandi{display:flex;gap:10px;justify-content:center}
+.comandi button{background:var(--blu);color:#fff;border:2px solid #fff;border-radius:8px;padding:12px 18px}
+.schermo .comandi{display:none}
+/* proiettore */
+.schermo main{flex-direction:row;justify-content:center;height:86vh}
+.schermo{--c:min(6vw,8.2vh)}
+.schermo #big{font-size:min(13vw,24vh)}
+.schermo aside{width:24vw;font-size:3vh}
+@media(orientation:portrait){.schermo main{flex-direction:column-reverse;height:auto}.schermo{--c:8vw}.schermo aside{width:100%}}
+</style></head><body>
+<header><h1>Il tombolone</h1></header>
+<main><div id="board"></div><aside><div id="big">–</div><div id="prima"></div><p id="info"></p>
+<div class="comandi"><button id="annulla">Annulla ultimo</button><button id="nuova">Nuova partita</button></div></aside></main>
+<script>
+const tel=location.pathname!=='/tabellone',$=id=>document.getElementById(id);
+document.body.className=tel?'tel':'schermo';
+let usciti=[],armato;
+const invia=(a,n)=>fetch('/api',{method:'POST',body:JSON.stringify({a,n})}).catch(()=>$('info').textContent='Non inviato, controlla il Wi-Fi');
+const caselle=[];
+for(let k=0;k<6;k++){const d=document.createElement('div');d.className='cartella';
+ for(let r=0;r<3;r++)for(let c=1;c<=5;c++){const n=r*10+(k%2)*5+c+Math.floor(k/2)*30;
+  const b=document.createElement('button');b.className='n';b.textContent=n;
+  if(tel)b.onclick=()=>invia(usciti.includes(n)?'togli':'segna',n);
+  caselle[n]=b;d.append(b)}
+ $('board').append(d)}
+const es=new EventSource('/eventi');
+es.onmessage=e=>{usciti=JSON.parse(e.data);const u=usciti.at(-1);
+ caselle.forEach((b,n)=>{b.classList.toggle('on',usciti.includes(n));b.classList.toggle('ultimo',n===u)});
+ $('big').textContent=u||'–';
+ $('prima').replaceChildren(...usciti.slice(-6,-1).reverse().map(n=>Object.assign(document.createElement('span'),{textContent:n})));
+ $('info').textContent='Numeri usciti: '+usciti.length+' su 90'};
+es.onerror=()=>$('info').textContent='Collegamento perso, riprovo…';
+$('annulla').onclick=()=>invia('annulla');
+$('nuova').onclick=e=>{const b=e.target;
+ if(armato){clearTimeout(armato);armato=0;b.textContent='Nuova partita';invia('nuova')}
+ else{b.textContent='Tocca ancora per azzerare';armato=setTimeout(()=>{armato=0;b.textContent='Nuova partita'},3000)}};
+</script></body></html>
